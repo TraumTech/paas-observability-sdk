@@ -1,0 +1,21 @@
+go 1.24.0
+
+toolchain go1.24.13
+
+use (
+	.
+	./sdk/observabilitydefault
+	./sdk/observabilityfranzgo
+	./sdk/observabilitygrpc
+	./sdk/observabilityhttp
+	./sdk/observabilitykafkago
+	./sdk/observabilitymongo
+	./sdk/observabilitymongov2
+	./sdk/observabilityotel
+	./sdk/observabilitypgx
+	./sdk/observabilityprometheus
+	./sdk/observabilityredis
+	./sdk/observabilityriver
+	./sdk/observabilitysentry
+	./sdk/observabilityzerolog
+)

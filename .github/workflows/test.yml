@@ -1,0 +1,73 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    # Релизные коммиты в main не тестируем повторно: main уже отработал тесты
+    # до релиза. Пуши от GITHUB_TOKEN и так не триггерят workflow — этот guard
+    # подстраховывает на случай пуша релиза через PAT (protected main).
+    if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'release:') }}
+    runs-on: ubuntu-latest
+    env:
+      # Корневой workspace: межмодульные зависимости линкуются из исходников,
+      # а не тянутся по версии (иначе CI лезет за приватным root в сеть).
+      GOWORK: ${{ github.workspace }}/go.work
+      # Фолбэк на случай, если какой-то модуль всё же резолвится по версии.
+      GOPRIVATE: github.com/TraumTech/*
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: '**/go.sum'
+
+      - name: Configure private module auth (fallback)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Unit tests (все модули корневого workspace)
+        run: |
+          fail=0
+          for mod in $(find . -name go.mod -not -path './integration/*' -not -path '*/.git/*' -exec dirname {} \;); do
+            echo "::group::go test ${mod}"
+            if ! (cd "${mod}" && go test ./...); then
+              fail=1
+              echo "::error title=unit::tests failed in ${mod}"
+            fi
+            echo "::endgroup::"
+          done
+          exit "${fail}"
+
+  integration:
+    if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'release:') }}
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: ${{ github.workspace }}/integration/go.work
+      GOPRIVATE: github.com/TraumTech/*
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: integration/go.sum
+
+      - name: Configure private module auth (fallback)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      # Интеграционные тесты под //go:build integration; testcontainers
+      # использует Docker, доступный на ubuntu-latest из коробки.
+      - name: Integration tests (testcontainers)
+        run: cd integration && go test -tags integration ./...
