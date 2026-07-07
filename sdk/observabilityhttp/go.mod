@@ -3,7 +3,7 @@ module github.com/TraumTech/paas-observability-sdk/sdk/observabilityhttp
 go 1.24
 
 require (
-	github.com/TraumTech/paas-observability-sdk v0.1.0
+	github.com/TraumTech/paas-observability-sdk v0.2.0
 	github.com/stretchr/testify v1.11.1
 )
 

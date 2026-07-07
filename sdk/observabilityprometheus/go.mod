@@ -3,7 +3,7 @@ module github.com/TraumTech/paas-observability-sdk/sdk/observabilityprometheus
 go 1.24.0
 
 require (
-	github.com/TraumTech/paas-observability-sdk v0.1.0
+	github.com/TraumTech/paas-observability-sdk v0.2.0
 	github.com/VictoriaMetrics/metrics v1.44.0
 	github.com/prometheus/client_golang v1.20.4
 	github.com/prometheus/client_model v0.6.1
