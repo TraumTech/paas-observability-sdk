@@ -3,11 +3,11 @@ module github.com/TraumTech/paas-observability-sdk/sdk/observabilitydefault
 go 1.24.0
 
 require (
-	github.com/TraumTech/paas-observability-sdk v0.1.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityotel v0.1.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityprometheus v0.1.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilitysentry v0.1.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityzerolog v0.1.0
+	github.com/TraumTech/paas-observability-sdk v0.2.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityotel v0.2.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityprometheus v0.2.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilitysentry v0.2.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityzerolog v0.2.0
 	github.com/prometheus/client_golang v1.20.4
 	github.com/stretchr/testify v1.11.1
 	go.opentelemetry.io/otel v1.41.0
@@ -17,6 +17,7 @@ require (
 )
 
 require (
+	github.com/VictoriaMetrics/metrics v1.44.0 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -35,6 +36,8 @@ require (
 	github.com/prometheus/common v0.55.0 // indirect
 	github.com/prometheus/procfs v0.15.1 // indirect
 	github.com/rs/zerolog v1.34.0 // indirect
+	github.com/valyala/fastrand v1.1.0 // indirect
+	github.com/valyala/histogram v1.2.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.21.0 // indirect
 	go.opentelemetry.io/otel/metric v1.41.0 // indirect
