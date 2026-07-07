@@ -26,6 +26,7 @@ const (
 	EnvMetricsPath             = "OBSERVABILITY_METRICS_PATH"              // путь endpoint метрик (по умолчанию /metrics)
 	EnvMetricsOpenMetrics      = "OBSERVABILITY_METRICS_OPENMETRICS"       // согласование формата OpenMetrics в /metrics (true/false, по умолчанию false)
 	EnvMetricsNativeHistograms = "OBSERVABILITY_METRICS_NATIVE_HISTOGRAMS" // native histograms для гистограмм (true/false, по умолчанию false)
+	EnvMetricsVMHistograms     = "OBSERVABILITY_METRICS_VM_HISTOGRAMS"     // гистограммы в формате VictoriaMetrics (vmrange) вместо классических бакетов (true/false, по умолчанию false)
 
 	EnvOTLPGRPCEndpoint = "OBSERVABILITY_OTLP_GRPC_ENDPOINT"
 	EnvOTLPGRPCInsecure = "OBSERVABILITY_OTLP_GRPC_INSECURE"
@@ -56,6 +57,7 @@ type options struct {
 	fields            []observability.Field
 	enableOpenMetrics *bool
 	nativeHistograms  *bool
+	vmHistograms      *bool
 	sentryOpts        []observabilitysentry.Option
 	appVersion        string
 }
@@ -153,6 +155,19 @@ func WithEnableOpenMetrics(enable bool) Option {
 func WithNativeHistograms(enable bool) Option {
 	return func(o *options) {
 		o.nativeHistograms = &enable
+	}
+}
+
+// WithVMHistograms переводит гистограммы в формат VictoriaMetrics (vmrange):
+// авто-бакеты без предопределённых границ, эмитятся только непустые, экспозиция
+// текстовая — работает с любым скрейпером без protobuf. Классические le-бакеты
+// при этом не эмитятся; требует VictoriaMetrics на стороне хранилища
+// (histogram_quantile MetricsQL понимает vmrange). Имеет приоритет над
+// WithNativeHistograms.
+// Приоритет: опция > OBSERVABILITY_METRICS_VM_HISTOGRAMS > false.
+func WithVMHistograms(enable bool) Option {
+	return func(o *options) {
+		o.vmHistograms = &enable
 	}
 }
 
@@ -280,11 +295,19 @@ func New(serviceName, environment string, opts ...Option) (observability.Observe
 		nativeHistograms = *o.nativeHistograms
 	}
 
+	vmHistograms := vmHistogramsFromEnv()
+	if o.vmHistograms != nil {
+		vmHistograms = *o.vmHistograms
+	}
+
 	metricsOpts := []observabilityprometheus.Option{
 		observabilityprometheus.WithTraceContextExtractor(traceContextExtractor),
 	}
 	if nativeHistograms {
 		metricsOpts = append(metricsOpts, observabilityprometheus.WithNativeHistograms())
+	}
+	if vmHistograms {
+		metricsOpts = append(metricsOpts, observabilityprometheus.WithVMHistograms())
 	}
 
 	metrics := observabilityprometheus.New(registerer, metricsOpts...)

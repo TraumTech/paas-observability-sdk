@@ -661,3 +661,69 @@ func TestNew_WithNativeHistograms(t *testing.T) {
 	assert.Positive(t, classic, "классические бакеты сохраняются (dual-emission)")
 	assert.Positive(t, native, "ожидались spans нативной гистограммы")
 }
+
+// --- VM histograms ---
+
+func TestVMHistogramsFromEnv(t *testing.T) {
+	t.Run("default", func(t *testing.T) {
+		t.Setenv(EnvMetricsVMHistograms, "")
+		assert.False(t, vmHistogramsFromEnv())
+	})
+	t.Run("enabled", func(t *testing.T) {
+		t.Setenv(EnvMetricsVMHistograms, "true")
+		assert.True(t, vmHistogramsFromEnv())
+	})
+}
+
+// vmHistogramFamilies возвращает наличие vmrange-бакетов и классической
+// гистограммы для метрики name в реестре.
+func vmHistogramFamilies(t *testing.T, reg *prometheus.Registry, name string) (vmBuckets, classic bool) {
+	t.Helper()
+	families, err := reg.Gather()
+	require.NoError(t, err)
+	for _, f := range families {
+		switch f.GetName() {
+		case name + "_bucket":
+			vmBuckets = true
+		case name:
+			classic = true
+		}
+	}
+	return vmBuckets, classic
+}
+
+// TestNew_WithVMHistograms проверяет, что WithVMHistograms переводит гистограммы
+// фасада в формат VictoriaMetrics: vmrange-бакеты вместо классической гистограммы.
+func TestNew_WithVMHistograms(t *testing.T) {
+	reg := prometheus.NewRegistry()
+	obs, err := New("test-service", "test",
+		WithTracer(noop.NewTracerProvider().Tracer("test")),
+		WithMetricsPort(freePort(t)),
+		WithRegistry(reg),
+		WithVMHistograms(true),
+	)
+	require.NoError(t, err)
+
+	obs.Histogram("vm_facade_seconds").Observe(context.Background(), 0.2)
+
+	vmBuckets, classic := vmHistogramFamilies(t, reg, "vm_facade_seconds")
+	assert.True(t, vmBuckets, "ожидались vmrange-бакеты")
+	assert.False(t, classic, "классической гистограммы быть не должно")
+}
+
+// TestNew_VMHistograms_FromEnv проверяет включение через переменную окружения.
+func TestNew_VMHistograms_FromEnv(t *testing.T) {
+	t.Setenv(EnvMetricsVMHistograms, "true")
+	reg := prometheus.NewRegistry()
+	obs, err := New("test-service", "test",
+		WithTracer(noop.NewTracerProvider().Tracer("test")),
+		WithMetricsPort(freePort(t)),
+		WithRegistry(reg),
+	)
+	require.NoError(t, err)
+
+	obs.Histogram("vm_env_seconds").Observe(context.Background(), 0.2)
+
+	vmBuckets, _ := vmHistogramFamilies(t, reg, "vm_env_seconds")
+	assert.True(t, vmBuckets, "ожидались vmrange-бакеты по env-переменной")
+}

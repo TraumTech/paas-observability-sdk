@@ -34,3 +34,11 @@ func nativeHistogramsFromEnv() bool {
 	}
 	return enabled
 }
+
+func vmHistogramsFromEnv() bool {
+	enabled, err := strconv.ParseBool(os.Getenv(EnvMetricsVMHistograms))
+	if err != nil {
+		return false
+	}
+	return enabled
+}

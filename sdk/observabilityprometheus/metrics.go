@@ -60,6 +60,18 @@ func WithNativeHistogramBucketFactor(factor float64) Option {
 	}
 }
 
+// WithVMHistograms переводит гистограммы в формат VictoriaMetrics: бакеты с
+// лейблом vmrange создаются автоматически (WithBuckets игнорируется), эмитятся
+// только непустые, экспозиция остаётся текстовой — protobuf-скрейп не нужен.
+// Требует VictoriaMetrics на стороне хранилища (histogram_quantile MetricsQL
+// понимает vmrange). Имеет приоритет над WithNativeHistograms; exemplars для
+// гистограмм в этом режиме не эмитятся.
+func WithVMHistograms() Option {
+	return func(m *Metrics) {
+		m.vmHistograms = true
+	}
+}
+
 // Metrics реализует api.Metrics на основе Prometheus.
 // Потокобезопасен: повторный вызов Counter/Gauge/Histogram с тем же именем
 // возвращает ранее созданный экземпляр (get-or-create семантика).
@@ -67,6 +79,7 @@ type Metrics struct {
 	registerer      prometheus.Registerer
 	traceExtractor  observability.TraceContextExtractor
 	nativeHistogram nativeHistogramConfig
+	vmHistograms    bool
 	counters        sync.Map // name → *counter
 	gauges          sync.Map // name → *gauge
 	histograms      sync.Map // name → *histogram
@@ -125,13 +138,27 @@ func (m *Metrics) Gauge(name string, opts ...observability.MetricOption) observa
 	return g
 }
 
+// histogramMetric объединяет обе реализации гистограммы (классическую и
+// VictoriaMetrics) для get-or-create с проверкой лейблов.
+type histogramMetric interface {
+	observability.Histogram
+	labelNames() []string
+}
+
 func (m *Metrics) Histogram(name string, opts ...observability.MetricOption) observability.Histogram {
 	if v, ok := m.histograms.Load(name); ok {
-		h := v.(*histogram)
-		mustMatchLabels(name, h.labels, applyOpts(opts).Labels)
+		h := v.(histogramMetric)
+		mustMatchLabels(name, h.labelNames(), applyOpts(opts).Labels)
 		return h
 	}
 	cfg := applyOpts(opts)
+	if m.vmHistograms {
+		h := registerOrExisting(m.registerer, newVMHistogram(name, cfg.Help, cfg.Labels))
+		if v, loaded := m.histograms.LoadOrStore(name, h); loaded {
+			return v.(histogramMetric)
+		}
+		return h
+	}
 	hOpts := prometheus.HistogramOpts{
 		Name:    name,
 		Help:    cfg.Help,
@@ -221,6 +248,8 @@ type histogram struct {
 	labels         []string
 	traceExtractor observability.TraceContextExtractor
 }
+
+func (h *histogram) labelNames() []string { return h.labels }
 
 func (h *histogram) Observe(ctx context.Context, value float64, attrs ...observability.KeyValue) {
 	metric := h.vec.With(toLabels(attrs))

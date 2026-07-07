@@ -37,6 +37,7 @@ obs, err := observabilitydefault.New("my-service", "production",
 | `OBSERVABILITY_METRICS_PORT`              | Порт Prometheus HTTP сервера                           | `8003`           |
 | `OBSERVABILITY_METRICS_PATH`              | Путь endpoint метрик                                   | `/metrics`       |
 | `OBSERVABILITY_METRICS_NATIVE_HISTOGRAMS` | Native histograms для гистограмм (`true`/`false`)      | `false`          |
+| `OBSERVABILITY_METRICS_VM_HISTOGRAMS`     | Гистограммы в формате VictoriaMetrics — vmrange-бакеты вместо классических `le` (`true`/`false`) | `false`          |
 | `OBSERVABILITY_TRACE_SAMPLE_RATE`         | Доля сэмплирования трассировок (`0.0`–`1.0`)           | `1.0`            |
 | `OBSERVABILITY_OTLP_GRPC_ENDPOINT`        | Адрес OTLP gRPC collector                              | `localhost:4317` |
 | `OBSERVABILITY_OTLP_GRPC_INSECURE`        | Отключить TLS (`true`)                                 | —                |
