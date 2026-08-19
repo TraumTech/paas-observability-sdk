@@ -3,11 +3,11 @@ module github.com/TraumTech/paas-observability-sdk/sdk/observabilitydefault
 go 1.24.0
 
 require (
-	github.com/TraumTech/paas-observability-sdk v0.2.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityotel v0.2.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityprometheus v0.2.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilitysentry v0.2.0
-	github.com/TraumTech/paas-observability-sdk/sdk/observabilityzerolog v0.2.0
+	github.com/TraumTech/paas-observability-sdk v0.3.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityotel v0.3.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityprometheus v0.3.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilitysentry v0.3.0
+	github.com/TraumTech/paas-observability-sdk/sdk/observabilityzerolog v0.3.0
 	github.com/prometheus/client_golang v1.20.4
 	github.com/prometheus/client_model v0.6.1
 	github.com/stretchr/testify v1.11.1
