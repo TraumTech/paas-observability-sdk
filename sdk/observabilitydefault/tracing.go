@@ -32,7 +32,7 @@ func traceSampleRateFromEnv() float64 {
 // newTracerProvider создаёт TracerProvider с OTLP gRPC exporter.
 // Конфигурация читается из переменных окружения OBSERVABILITY_OTLP_GRPC_*.
 // Если переменные не заданы, используются стандартные OTel env vars как fallback.
-func newTracerProvider(serviceName, environment string, sampleRate float64) (*sdktrace.TracerProvider, error) {
+func newTracerProvider(serviceName, environment string, sampleRate float64, coords coordinates) (*sdktrace.TracerProvider, error) {
 	ctx := context.Background()
 
 	var exporterOpts []otlptracegrpc.Option
@@ -55,10 +55,11 @@ func newTracerProvider(serviceName, environment string, sampleRate float64) (*sd
 	}
 
 	res, err := resource.New(ctx,
-		resource.WithAttributes(
+		resource.WithAttributes(append(
+			coords.traceAttributes(),
 			attribute.String("service.name", serviceName),
 			attribute.String("deployment.environment", environment),
-		),
+		)...),
 	)
 	if err != nil {
 		return nil, err

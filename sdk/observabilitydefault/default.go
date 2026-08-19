@@ -226,6 +226,8 @@ func New(serviceName, environment string, opts ...Option) (observability.Observe
 		opt(o)
 	}
 
+	coords := coordinatesFromEnv()
+
 	level := logLevelFromEnv()
 	if o.logLevel != nil {
 		level = *o.logLevel
@@ -252,7 +254,7 @@ func New(serviceName, environment string, opts ...Option) (observability.Observe
 			sampleRate = *o.sampleRate
 		}
 
-		tp, err := newTracerProvider(serviceName, environment, sampleRate)
+		tp, err := newTracerProvider(serviceName, environment, sampleRate, coords)
 		if err != nil {
 			return nil, err
 		}
@@ -328,8 +330,15 @@ func New(serviceName, environment string, opts ...Option) (observability.Observe
 		enableOpenMetrics = *o.enableOpenMetrics
 	}
 
+	// Координаты подписывают экспозицию целиком (OBS-09): гатерер, а не
+	// SDK-обогащение — иначе runtime-метрики остались бы без подписи.
+	exposed := gatherer
+	if labels := coords.metricLabels(); len(labels) > 0 {
+		exposed = labeledGatherer{Gatherer: gatherer, labels: labels}
+	}
+
 	mux := http.NewServeMux()
-	mux.Handle(metricsPath, promhttp.HandlerFor(gatherer, promhttp.HandlerOpts{
+	mux.Handle(metricsPath, promhttp.HandlerFor(exposed, promhttp.HandlerOpts{
 		Registry:          registerer,
 		EnableOpenMetrics: enableOpenMetrics,
 	}))
@@ -349,6 +358,9 @@ func New(serviceName, environment string, opts ...Option) (observability.Observe
 
 	obs := observability.New(serviceName, environment, logger, metrics, tr, obsOpts...)
 
+	if fields := coords.logFields(); len(fields) > 0 {
+		obs = obs.WithLogFields(fields)
+	}
 	for _, f := range o.fields {
 		obs = obs.WithField(f.Key(), f.Value())
 	}
