@@ -1,5 +1,5 @@
-github.com/TraumTech/paas-observability-sdk v0.2.0 h1:3sMyaKkAnCxk1tju0doSCKS3SUsVAqVSf8V2KekTXwc=
-github.com/TraumTech/paas-observability-sdk v0.2.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
+github.com/TraumTech/paas-observability-sdk v0.3.0 h1:DMDpaU30lhFsob2U56KZrxq1daMXJ+C8jP/vJJPePJE=
+github.com/TraumTech/paas-observability-sdk v0.3.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
 github.com/VictoriaMetrics/metrics v1.44.0 h1:Fr8yqQSV+ZfYaDD/anqk1E8e9YPgfleSleJmAI0M0Tw=
 github.com/VictoriaMetrics/metrics v1.44.0/go.mod h1:xDM82ULLYCYdFRgQ2JBxi8Uf1+8En1So9YUwlGTOqTc=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=

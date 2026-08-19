@@ -1,5 +1,5 @@
-github.com/TraumTech/paas-observability-sdk v0.2.0 h1:3sMyaKkAnCxk1tju0doSCKS3SUsVAqVSf8V2KekTXwc=
-github.com/TraumTech/paas-observability-sdk v0.2.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
+github.com/TraumTech/paas-observability-sdk v0.3.0 h1:DMDpaU30lhFsob2U56KZrxq1daMXJ+C8jP/vJJPePJE=
+github.com/TraumTech/paas-observability-sdk v0.3.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
 github.com/bsm/ginkgo/v2 v2.12.0 h1:Ny8MWAHyOepLGlLKYmXG4IEkioBysk6GpaRTLC8zwWs=
 github.com/bsm/ginkgo/v2 v2.12.0/go.mod h1:SwYbGRRDovPVboqFv0tPTcG1sN61LM1Z4ARdbAV9g4c=
 github.com/bsm/gomega v1.27.10 h1:yeMWxP2pV2fG3FgAODIY8EiRE3dy0aeFYt4l7wh6yKA=

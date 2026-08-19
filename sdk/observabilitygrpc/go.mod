@@ -3,7 +3,7 @@ module github.com/TraumTech/paas-observability-sdk/sdk/observabilitygrpc
 go 1.24.0
 
 require (
-	github.com/TraumTech/paas-observability-sdk v0.2.0
+	github.com/TraumTech/paas-observability-sdk v0.3.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.67.0
 )

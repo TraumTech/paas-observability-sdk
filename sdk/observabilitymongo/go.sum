@@ -1,5 +1,5 @@
-github.com/TraumTech/paas-observability-sdk v0.2.0 h1:3sMyaKkAnCxk1tju0doSCKS3SUsVAqVSf8V2KekTXwc=
-github.com/TraumTech/paas-observability-sdk v0.2.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
+github.com/TraumTech/paas-observability-sdk v0.3.0 h1:DMDpaU30lhFsob2U56KZrxq1daMXJ+C8jP/vJJPePJE=
+github.com/TraumTech/paas-observability-sdk v0.3.0/go.mod h1:hLIWv6z2BZjzzAGQFlAZsIfl3nt3bdz/HHclFFl7G44=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
