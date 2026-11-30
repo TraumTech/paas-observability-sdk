@@ -134,7 +134,8 @@ obs, err := observabilitydefault.New("my-service", "production",
 ## Координаты выкатки
 
 Платформа кладёт в каждый выкатанный процесс координаты его исполнения
-(`PAAS_CLUSTER`, `PAAS_NAMESPACE`, `PAAS_NODE`, `PAAS_POD` — см. DEP-21).
+(`STAPEL_CLUSTER`, `STAPEL_NAMESPACE`, `STAPEL_NODE`, `STAPEL_POD`; прежние
+`PAAS_*` читаются, если новых нет — см. DEP-21).
 `observabilitydefault.New` читает их сам и подписывает телеметрию без
 настройки в сервисе:
 

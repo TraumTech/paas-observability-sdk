@@ -95,3 +95,16 @@ func TestCoordinates_LogFields(t *testing.T) {
 	assert.Equal(t, map[string]any{"cluster": "yc-paas-dev", "pod": "my-api-abc12"}, c.logFields())
 	assert.Empty(t, coordinates{}.logFields())
 }
+
+func TestCoordinatesFromEnv_ReadsLegacyNames(t *testing.T) {
+	t.Setenv("PAAS_CLUSTER", "old-cluster")
+	t.Setenv("PAAS_NAMESPACE", "old-ns")
+	t.Setenv("PAAS_NODE", "old-node")
+	t.Setenv("PAAS_POD", "old-pod")
+	assert.Equal(t,
+		coordinates{cluster: "old-cluster", namespace: "old-ns", node: "old-node", pod: "old-pod"},
+		coordinatesFromEnv(), "платформа до перехода кладёт только PAAS_*")
+
+	t.Setenv(EnvCluster, "new-cluster")
+	assert.Equal(t, "new-cluster", coordinatesFromEnv().cluster, "заданы оба имени — берётся STAPEL_*")
+}
