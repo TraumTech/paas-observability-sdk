@@ -3,6 +3,7 @@ package observabilitydefault
 import (
 	"os"
 	"sort"
+	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -13,11 +14,20 @@ import (
 // Заданы — телеметрия подписывается ими автоматически; не заданы (локальный
 // запуск, CI, CLI) — подписи просто нет.
 const (
-	EnvCluster   = "PAAS_CLUSTER"
-	EnvNamespace = "PAAS_NAMESPACE"
-	EnvNode      = "PAAS_NODE"
-	EnvPod       = "PAAS_POD"
+	EnvCluster   = "STAPEL_CLUSTER"
+	EnvNamespace = "STAPEL_NAMESPACE"
+	EnvNode      = "STAPEL_NODE"
+	EnvPod       = "STAPEL_POD"
 )
+
+// platformEnv читает переменную платформы; при её отсутствии — прежнее имя
+// PAAS_*, которое кладёт платформа до перехода на STAPEL_*.
+func platformEnv(name string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return os.Getenv("PAAS_" + strings.TrimPrefix(name, "STAPEL_"))
+}
 
 type coordinates struct {
 	cluster   string
@@ -28,10 +38,10 @@ type coordinates struct {
 
 func coordinatesFromEnv() coordinates {
 	return coordinates{
-		cluster:   os.Getenv(EnvCluster),
-		namespace: os.Getenv(EnvNamespace),
-		node:      os.Getenv(EnvNode),
-		pod:       os.Getenv(EnvPod),
+		cluster:   platformEnv(EnvCluster),
+		namespace: platformEnv(EnvNamespace),
+		node:      platformEnv(EnvNode),
+		pod:       platformEnv(EnvPod),
 	}
 }
 
