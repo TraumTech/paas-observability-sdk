@@ -3,67 +3,71 @@
 ## Структура проекта
 
 ```
-stapel-go/                # корневой модуль — пакет stapel: договор о переменных пода
-├── observability/        # интерфейсы (Logger, Metrics, Tracer)
-│   ├── apitest/          # mock-реализации для тестирования
-│   ├── stapel/           # stapelobservability — Observer по правилам платформы
-│   ├── zerolog/ prometheus/ otel/ sentry/
-│   ├── grpc/ http/ pgx/ redis/ mongo/ mongov2/ franzgo/ kafkago/ river/
-│   └── integration/      # интеграционные тесты (testcontainers)
-├── postgres/             # stapelpostgres — пул pgx к базе сервиса
-├── grpc/                 # stapelgrpc — gRPC-сервер и клиенты к соседям
-├── go.work               # Go workspace для мульти-модульной разработки
-├── release.sh            # многомодульный релиз
-└── tag.sh                # создание git-тегов
+observability/                        # Корневой модуль — интерфейсы (Logger, Metrics, Tracer)
+├── apitest/                          # Mock-реализации для тестирования
+├── sdk/
+│   ├── observabilitydefault/         # Observer с реализациями по умолчанию
+│   ├── observabilityzerolog/         # Logger → zerolog
+│   ├── observabilityprometheus/      # Metrics → Prometheus
+│   ├── observabilityotel/            # Tracer → OpenTelemetry
+│   ├── observabilitygrpc/            # gRPC интерсепторы
+│   ├── observabilityhttp/            # HTTP middleware
+│   ├── observabilitymongo/           # MongoDB monitor (mongo-driver v1)
+│   ├── observabilitymongov2/         # MongoDB monitor (mongo-driver/v2)
+│   ├── observabilitypgx/             # PostgreSQL tracer (pgx/v5)
+│   ├── observabilityredis/           # Redis hook
+│   ├── observabilityfranzgo/         # Kafka producer/consumer + hooks (franz-go)
+│   └── observabilitysentry/          # Ошибки/breadcrumbs из логов → Sentry
+├── go.work                           # Go workspace для мульти-модульной разработки
+└── tag.sh                            # Создание git-тегов
 ```
 
-Каждый каталог с `go.mod` — отдельный Go-модуль.
+Каждый пакет в `sdk/` — отдельный Go-модуль со своим `go.mod`.
 
 ## Локальная разработка
 
-`go.work` закоммичен в репозиторий — Go резолвит зависимости между модулями локально, без обращения к сети. После клона всё работает сразу.
+`go.work` закоммичен в репозиторий — Go резолвит зависимости между модулями локально, без обращения к GitLab. После клона всё работает сразу.
 
 ### Сборка и проверка
 
 ```bash
 # Все модули
-go build ./... ./observability/redis/... ./observability/grpc/... # и т.д.
-go vet ./... ./observability/redis/... ./observability/grpc/...
+go build ./... ./sdk/observabilityredis/... ./sdk/observabilitygrpc/... # и т.д.
+go vet ./... ./sdk/observabilityredis/... ./sdk/observabilitygrpc/...
 
 # Один модуль
-cd observability/redis && go build ./... && go vet ./...
+cd sdk/observabilityredis && go build ./... && go vet ./...
 ```
 
-## Добавление интеграции наблюдаемости
+## Добавление нового SDK
 
-Пример: добавление интеграции для Kafka.
+Пример: добавление SDK для Kafka.
 
 ### 1. Создать директорию и go.mod
 
 ```bash
-mkdir observability/franzgo
+mkdir sdk/observabilityfranzgo
 ```
 
 ```
-# observability/franzgo/go.mod
-module github.com/TraumTech/stapel-go/observability/franzgo
+# sdk/observabilityfranzgo/go.mod
+module github.com/TraumTech/paas-observability-sdk/sdk/observabilityfranzgo
 
 go 1.24
 
 require (
     github.com/segmentio/kafka-go v0.4.40
-    github.com/TraumTech/stapel-go/observability v0.4.0
+    github.com/TraumTech/paas-observability-sdk v0.0.1-TEB-2273
 )
 ```
 
-### 2. Имя пакета = observability + имя директории
+### 2. Имя пакета = имя директории
 
 ```go
 package observabilityfranzgo
 ```
 
-Каталог короткий (`observability/franzgo`), а пакет с префиксом — чтобы не пересекаться с именем самой библиотеки
-(`grpc`, `pgx`, `redis`). Конструкторы платформы называются `stapel<имя>` (`stapelpostgres`, `stapelgrpc`).
+Это обязательное правило — без него потребителям придётся использовать import-алиасы.
 
 ### 3. Структура файлов
 
@@ -88,16 +92,16 @@ func NewHook(obs observability.Observer) *Hook {
 }
 ```
 
-### 4. Добавить в go.work и в список `INTEGRATIONS` в release.sh
+### 4. Добавить в go.work
 
 ```bash
-go work use ./observability/franzgo
+go work use ./sdk/observabilityfranzgo
 ```
 
 ### 5. Проверить
 
 ```bash
-cd observability/franzgo && go build ./... && go vet ./...
+cd sdk/observabilityfranzgo && go build ./... && go vet ./...
 ```
 
 ## Версии зависимостей
@@ -119,7 +123,7 @@ Go использует MVS (Minimum Version Selection) — при сборке 
 | observabilitygrpc       | `google.golang.org/grpc`     | v1.60.0                          |
 | observabilityprometheus | `prometheus/client_golang`   | v1.20.4                          |
 | observabilityotel       | `otel` + `otel/trace`        | v1.21.0                          |
-| stapelobservability     | `otlptracegrpc`              | v1.21.0                          |
+| observabilitydefault    | `otlptracegrpc`              | v1.21.0                          |
 | observabilitymongo      | `mongo-driver`               | v1.12.0                          |
 | observabilitymongov2    | `mongo-driver/v2`            | v2.0.0                           |
 | observabilitypgx        | `pgx/v5`                     | v5.0.0                           |
@@ -130,31 +134,41 @@ Go использует MVS (Minimum Version Selection) — при сборке 
 
 ## Версионирование и теги
 
-Тег модуля — путь его каталога и версия:
+Каждый модуль версионируется **независимо**. Поправил один SDK — тегируешь только его.
+
+### Формат тегов
 
 ```
-v0.4.0                                  # корневой модуль (пакет stapel)
-observability/v0.4.0                    # интерфейсы наблюдаемости
-observability/redis/v0.4.0              # интеграция
-observability/stapel/v0.4.0             # stapelobservability
-postgres/v0.4.0                         # stapelpostgres
+v0.1.0                                  # корневой модуль
+sdk/observabilityredis/v0.1.1           # SDK
+sdk/observabilitydefault/v0.1.0         # default
 ```
 
-### Релиз всех модулей
-
-Обычный путь — GitHub Release с тегом `vX.Y.Z` на `main`: workflow `release` запускает `release.sh`, который идёт
-по слоям зависимостей (корень и `observability` → интеграции → `observability/stapel`, `postgres`, `grpc`),
-на каждом слое обновляет `go.mod`, коммитит в `main` и ставит теги модулей.
-
-### Точечный выпуск одной интеграции
+### Процесс выпуска
 
 ```bash
+# 1. Внести изменения, закоммитить
 git add -A && git commit -m "fix: observabilityredis duration metric"
-./tag.sh observability/redis v0.4.1
+
+# 2. Создать тег
+./tag.sh sdk/observabilityredis v0.1.1
+
+# 3. Запушить
 git push origin <branch> --tags
 ```
 
-Изменение интерфейсов в `observability` или пакета `stapel` требует релиза всех модулей.
+### Когда обновлять корневой модуль
+
+Корневой модуль (`observability`) содержит интерфейсы. При его изменении:
+
+1. Выпустить новую версию корня: `./tag.sh . v0.2.0`
+2. Обновить `require` в зависимых SDK:
+   ```
+   require .../.../observability v0.2.0
+   ```
+3. Выпустить новые версии обновлённых SDK
+
+Если изменение только внутри SDK — другие модули трогать не нужно.
 
 ## Соглашения
 

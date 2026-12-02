@@ -22,20 +22,6 @@ jobs:
       GOWORK: ${{ github.workspace }}/go.work
       # Фолбэк на случай, если какой-то модуль всё же резолвится по версии.
       GOPRIVATE: github.com/TraumTech/*
-      # Живая база для теста подключения stapelpostgres.
-      STAPEL_TEST_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -52,7 +38,7 @@ jobs:
       - name: Unit tests (все модули корневого workspace)
         run: |
           fail=0
-          for mod in $(find . -name go.mod -not -path './observability/integration/*' -not -path '*/.git/*' -exec dirname {} \;); do
+          for mod in $(find . -name go.mod -not -path './integration/*' -not -path '*/.git/*' -exec dirname {} \;); do
             echo "::group::go test ${mod}"
             if ! (cd "${mod}" && go test ./...); then
               fail=1
@@ -66,7 +52,7 @@ jobs:
     if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'release:') }}
     runs-on: ubuntu-latest
     env:
-      GOWORK: ${{ github.workspace }}/observability/integration/go.work
+      GOWORK: ${{ github.workspace }}/integration/go.work
       GOPRIVATE: github.com/TraumTech/*
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +60,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25'
-          cache-dependency-path: observability/integration/go.sum
+          cache-dependency-path: integration/go.sum
 
       - name: Configure private module auth (fallback)
         env:
@@ -84,4 +70,4 @@ jobs:
       # Интеграционные тесты под //go:build integration; testcontainers
       # использует Docker, доступный на ubuntu-latest из коробки.
       - name: Integration tests (testcontainers)
-        run: cd observability/integration && go test -tags integration ./...
+        run: cd integration && go test -tags integration ./...
